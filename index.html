@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santosh & Bhavani | The Royal Wedding</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: { 950: '#1a0404', 900: '#2A0808', 800: '#3D0C0C' },
+                        gold: { DEFAULT: '#D4AF37', light: '#FDF7E3', dark: '#AA771C' }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==========================================
+           1. PREMIUM BASE & TEXTURES
+        ========================================== */
+        body { 
+            background-color: #1a0404; 
+            color: #FDF7E3; 
+            overflow-x: hidden; 
+            margin: 0;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+        
+        .text-gold-gradient {
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .bg-gold-gradient { 
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C); 
+        }
+        
+        .glass-panel {
+            background: rgba(42, 8, 8, 0.4); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.15); 
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+        }
+
+        /* ==========================================
+           2. ULTRA-REALISTIC LUXURY CURTAIN REVEAL
+        ========================================== */
+        #loader-wrapper { 
+            position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; align-items: center; pointer-events: none; 
+        }
+        
+        .curtain-panel {
+            position: absolute; top: 0; width: 50vw; height: 100vh; background-color: #3D0C0C;
+            background-image: 
+                linear-gradient(to right, 
+                    rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 15%, rgba(255,255,255,0.08) 30%, 
+                    rgba(0,0,0,0.65) 45%, rgba(0,0,0,0.9) 50%, rgba(0,0,0,0.3) 65%, 
+                    rgba(255,255,255,0.1) 80%, rgba(0,0,0,0.85) 100%),
+                radial-gradient(circle at center, transparent 30%, rgba(15, 2, 2, 0.9) 100%);
+            background-size: 100px 100%, 100% 100%;
+            z-index: 90; transition: transform 2.2s cubic-bezier(0.8, 0, 0.1, 1);
+            box-shadow: 0 0 50px rgba(0,0,0,0.9);
+        }
+        
+        .curtain-left { left: 0; box-shadow: 20px 0 40px rgba(0,0,0,0.9), inset -10px 0 20px rgba(0,0,0,0.8); }
+        .curtain-left::after {
+            content: ''; position: absolute; top: 0; right: 0; width: 14px; height: 100%;
+            background: linear-gradient(to bottom, #BF953F, #FCF6BA, #B38728, #FBF5B7, #BF953F, #FCF6BA, #AA771C);
+            box-shadow: -3px 0 10px rgba(0,0,0,0.8), inset 2px 0 4px rgba(255,255,255,0.6); border-left: 2px solid #2A0808;
+        }
+
+        .curtain-right { right: 0; box-shadow: -20px 0 40px rgba(0,0,0,0.9), inset 10px 0 20px rgba(0,0,0,0.8); }
+        .curtain-right::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 14px; height: 100%;
+            background: linear-gradient(to bottom, #BF953F, #FCF6BA, #B38728, #FBF5B7, #BF953F, #FCF6BA, #AA771C);
+            box-shadow: 3px 0 10px rgba(0,0,0,0.8), inset -2px 0 4px rgba(255,255,255,0.6); border-right: 2px solid #2A0808;
+        }
+
+        .curtain-left.open { transform: translateX(-100%); }
+        .curtain-right.open { transform: translateX(100%); }
+        
+        #seal { 
+            z-index: 110; transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            background: radial-gradient(circle, #5C0909 0%, #2A0808 70%, #1a0404 100%);
+            border: 3px solid #D4AF37;
+            box-shadow: 0 0 0 5px #2A0808, 0 0 0 8px #D4AF37, 0 20px 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        #seal.fade-out { opacity: 0; transform: scale(1.6) rotate(15deg); filter: blur(4px); }
+        
+        .pulse-glow { animation: pulseGlow 2s infinite alternate; }
+        @keyframes pulseGlow {
+            0% { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.5)); }
+            100% { filter: drop-shadow(0 0 25px rgba(252, 246, 186, 0.9)); }
+        }
+
+        /* ==========================================
+           3. SCROLL ANIMATIONS
+        ========================================== */
+        .fade-up { opacity: 0; transform: translateY(50px); transition: opacity 1s ease-out, transform 1s ease-out; }
+        .scroll-visible { opacity: 1; transform: translateY(0); }
+
+        /* ==========================================
+           4. HERO PARALLAX & ELEMENTS
+        ========================================== */
+        .hero-bg {
+            background-image: linear-gradient(to bottom, rgba(26,4,4,0.4), rgba(26,4,4,0.95)), url('https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        .thin-gold-line { height: 1px; width: 80px; background: linear-gradient(90deg, transparent, #D4AF37, transparent); }
+
+        /* ==========================================
+           5. SCRATCH CARD STYLING
+        ========================================== */
+        #scratch-container {
+            position: relative; width: 100%; max-width: 380px; height: 140px;
+            margin: 1.5rem auto 0.5rem auto; border-radius: 12px; overflow: hidden;
+            touch-action: none; box-shadow: 0 0 25px rgba(212,175,55,0.3); border: 2px solid rgba(212, 175, 55, 0.4);
+        }
+        #scratch-canvas { position: absolute; top: 0; left: 0; z-index: 20; cursor: pointer; }
+        #hidden-date {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10;
+            background: rgba(26, 4, 4, 0.95); 
+        }
+
+        /* ==========================================
+           6. MAPS & MASONRY
+        ========================================== */
+        .map-container iframe { filter: grayscale(80%) sepia(30%) hue-rotate(-20deg) contrast(1.2); transition: filter 0.5s ease; }
+        .map-container:hover iframe { filter: grayscale(0%) contrast(1); }
+        .input-minimal { background: transparent; border: none; border-bottom: 1px solid rgba(212, 175, 55, 0.4); padding: 10px 0; color: #FDF7E3; outline: none; width: 100%; }
+        .input-minimal:focus { border-bottom: 1px solid #FCF6BA; }
+        .masonry-grid { column-count: 1; column-gap: 1.5rem; }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="selection:bg-gold selection:text-maroon-950">
+
+    <!-- LOADING SCREEN & REALISTIC VELVET CURTAIN -->
+    <div id="loader-wrapper">
+        <div id="seal" class="relative flex items-center justify-center w-36 h-36 rounded-full pulse-glow">
+            <h1 class="font-serif text-5xl text-gold-gradient italic drop-shadow-md">S<span class="text-3xl mx-1">&</span>B</h1>
+        </div>
+    </div>
+    <div id="curtain-left" class="curtain-panel curtain-left"></div>
+    <div id="curtain-right" class="curtain-panel curtain-right"></div>
+
+    <!-- WHATSAPP RSVP BUTTON (Bottom Left) -->
+    <a href="https://wa.me/919344820144?text=Vanakkam!%20We%20received%20your%20invitation.%20We%20will%20definitely%20attend%20Santosh%20%26%20Bhavani's%20wedding!" target="_blank" class="fixed bottom-8 left-8 z-50 px-4 py-3 rounded-full bg-[#25D366] text-white flex items-center gap-2 shadow-[0_4px_15px_rgba(37,211,102,0.4)] hover:scale-105 transition-all duration-300 group border border-white/20">
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+        <span class="font-sans font-medium text-xs tracking-wider uppercase hidden md:inline-block pr-1">WhatsApp RSVP</span>
+    </a>
+
+    <!-- AUDIO PLAYER (Bottom Right) -->
+    <audio id="bg-music" loop>
+        <source src="https://files.catbox.moe/5via2k.mp3" type="audio/mpeg">
+    </audio>
+    <button id="audio-toggle" class="fixed bottom-8 right-8 z-50 w-14 h-14 rounded-full glass-panel flex items-center justify-center text-gold hover:text-white transition-all duration-300 hover:scale-110 shadow-lg border border-gold/40">
+        <i class="fa-solid fa-music text-lg" id="audio-icon"></i>
+    </button>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content" class="w-full">
+
+        <!-- HERO SECTION -->
+        <header id="home" class="hero-bg min-h-screen flex flex-col items-center justify-center text-center px-4 relative py-20">
+            <div class="fade-up flex flex-col items-center mt-10 w-full max-w-4xl z-10">
+                <p class="font-sans font-light tracking-[0.3em] uppercase text-xs md:text-sm text-gold-light/70 mb-6">Joyfully Inviting You</p>
+                
+                <h1 class="font-serif text-6xl md:text-8xl lg:text-9xl text-white font-normal mb-2 drop-shadow-2xl">
+                    Santosh <span class="block text-gold-gradient italic font-light text-5xl md:text-7xl my-2">&</span> Bhavani
+                </h1>
+                
+                <div class="thin-gold-line my-6"></div>
+                
+                <!-- SCRATCH CARD FOR DATE -->
+                <div id="scratch-container">
+                    <div id="hidden-date" class="flex flex-col">
+                        <p class="font-sans font-light text-xs uppercase tracking-widest text-gold-light/70 mb-1">Save The Date</p>
+                        <p class="font-serif font-bold tracking-[0.1em] text-gold-gradient text-3xl drop-shadow-md">December 09, 2026</p>
+                    </div>
+                    <canvas id="scratch-canvas"></canvas>
+                </div>
+
+                <!-- ADD TO GOOGLE CALENDAR BUTTON (Updated Location) -->
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Santosh+%26+Bhavani%27s+Royal+Wedding&dates=20261209T140000Z/20261209T200000Z&details=We+are+thrilled+to+celebrate+our+special+day+with+you!+Location:+SL+Mahal+A/c-+Marriage+Hall,+Salem&location=SL+Mahal+A/c-+Marriage+Hall,+Salem" target="_blank" class="mt-3 mb-6 px-6 py-2 rounded-full glass-panel border border-gold/40 hover:bg-gold hover:text-maroon-950 transition-all duration-300 flex items-center gap-2 group shadow-md">
+                    <i class="fa-regular fa-calendar-plus text-gold group-hover:text-maroon-950"></i>
+                    <span class="font-sans font-medium text-[11px] uppercase tracking-widest text-gold-light group-hover:text-maroon-950">Add to Google Calendar</span>
+                </a>
+
+                <!-- PARENTS AND ADDRESS SECTION -->
+                <div class="mt-4 glass-panel p-6 md:p-10 rounded-xl w-full max-w-3xl backdrop-blur-md bg-maroon-950/70">
+                    <p class="font-serif italic text-gold text-xl md:text-2xl mb-8">With the blessings of</p>
+                    
+                    <div class="flex flex-col md:flex-row justify-center items-center gap-6 md:gap-16">
+                        <div class="text-center">
+                            <p class="font-sans font-light text-[10px] uppercase tracking-widest text-gold-light/60 mb-2">Groom's Parents</p>
+                            <p class="font-serif text-white text-lg tracking-wide">Mr. Sivalingam & Mrs. Chandralekha</p>
+                        </div>
+                        
+                        <div class="h-12 w-px bg-gold/40 hidden md:block"></div>
+                        <div class="h-px w-32 bg-gold/40 block md:hidden my-2"></div>
+                        
+                        <div class="text-center">
+                            <p class="font-sans font-light text-[10px] uppercase tracking-widest text-gold-light/60 mb-2">Bride's Parents</p>
+                            <p class="font-serif text-white text-lg tracking-wide">Mr. Moorthi & Mrs. Sangeetha</p>
+                        </div>
+                    </div>
+
+                    <div class="thin-gold-line mx-auto my-8 opacity-40 w-1/2"></div>
+                    
+                    <!-- ADDRESS (Updated to SL Mahal) -->
+                    <div class="flex flex-col items-center">
+                        <i class="fa-solid fa-location-dot text-gold mb-3 text-2xl drop-shadow-md"></i>
+                        <p class="font-serif text-white text-2xl mb-2">SL Mahal A/c- Marriage Hall</p>
+                        <p class="font-sans font-light text-xs md:text-sm uppercase tracking-widest text-gold-light/80 text-center">Kallakurichi, Tamil Nadu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <a href="#countdown" class="absolute bottom-6 animate-bounce flex flex-col items-center gap-2 cursor-pointer opacity-70 hover:opacity-100 transition-opacity z-10">
+                <span class="font-sans text-[10px] uppercase tracking-widest text-gold-light">Scroll Down</span>
+                <i class="fa-solid fa-arrow-down-long text-gold text-lg"></i>
+            </a>
+        </header>
+
+        <!-- COUNTDOWN SECTION -->
+        <section id="countdown" class="py-20 relative z-10 bg-maroon-900 border-t border-gold/10">
+            <div class="container mx-auto px-4">
+                <div class="fade-up flex flex-wrap justify-center gap-4 md:gap-8 max-w-4xl mx-auto text-center glass-panel rounded-2xl p-8 md:p-12">
+                    <div class="w-20 md:w-28 flex flex-col items-center">
+                        <span id="days" class="font-serif text-5xl md:text-6xl text-gold-gradient">00</span>
+                        <span class="font-sans text-[10px] md:text-xs uppercase tracking-[0.2em] text-gold-light/60 mt-3">Days</span>
+                    </div>
+                    <div class="w-px h-16 bg-gold/20 hidden md:block mt-2"></div>
+                    <div class="w-20 md:w-28 flex flex-col items-center">
+                        <span id="hours" class="font-serif text-5xl md:text-6xl text-gold-gradient">00</span>
+                        <span class="font-sans text-[10px] md:text-xs uppercase tracking-[0.2em] text-gold-light/60 mt-3">Hours</span>
+                    </div>
+                    <div class="w-px h-16 bg-gold/20 hidden md:block mt-2"></div>
+                    <div class="w-20 md:w-28 flex flex-col items-center">
+                        <span id="minutes" class="font-serif text-5xl md:text-6xl text-gold-gradient">00</span>
+                        <span class="font-sans text-[10px] md:text-xs uppercase tracking-[0.2em] text-gold-light/60 mt-3">Mins</span>
+                    </div>
+                    <div class="w-px h-16 bg-gold/20 hidden md:block mt-2"></div>
+                    <div class="w-20 md:w-28 flex flex-col items-center">
+                        <span id="seconds" class="font-serif text-5xl md:text-6xl text-gold-gradient">00</span>
+                        <span class="font-sans text-[10px] md:text-xs uppercase tracking-[0.2em] text-gold-light/60 mt-3">Secs</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE LOVE STORY -->
+        <section id="story" class="py-24 bg-maroon-950 relative">
+            <div class="container mx-auto px-4 max-w-5xl">
+                <div class="fade-up flex flex-col items-center text-center mb-20">
+                    <h2 class="font-serif text-4xl md:text-5xl text-gold-gradient mb-4">A Tale of Two Hearts</h2>
+                    <div class="thin-gold-line mb-6"></div>
+                    <p class="font-serif italic text-gold-light/70 text-lg">Written in the stars, celebrated on Earth.</p>
+                </div>
+
+                <div class="relative wrap overflow-hidden p-4 md:p-10 h-full">
+                    <div class="hidden md:block absolute h-full w-[1px] bg-gradient-to-b from-transparent via-gold/50 to-transparent" style="left: 50%;"></div>
+                    
+                    <div class="fade-up mb-12 flex justify-between items-center w-full flex-col md:flex-row">
+                        <div class="hidden md:block order-1 w-5/12"></div>
+                        <div class="z-20 flex items-center order-1 bg-maroon-950 border border-gold/50 w-4 h-4 rounded-full mb-6 md:mb-0 shadow-[0_0_10px_rgba(212,175,55,0.8)]"></div>
+                        <div class="order-1 glass-panel rounded-xl w-full md:w-5/12 p-8 text-center md:text-left transition-transform hover:-translate-y-1 duration-300">
+                            <h4 class="font-sans text-[10px] text-gold/80 mb-2 uppercase tracking-[0.2em]">October 15, 2022</h4>
+                            <h3 class="font-serif text-2xl text-white mb-3">Our Paths Crossed</h3>
+                            <p class="text-sm font-sans font-light leading-relaxed text-gold-light/70">A chance encounter at a local art gallery. We spent hours discussing our favorite paintings, oblivious to the world around us.</p>
+                        </div>
+                    </div>
+
+                    <div class="fade-up mb-12 flex justify-between items-center w-full flex-col md:flex-row-reverse">
+                        <div class="hidden md:block order-1 w-5/12"></div>
+                        <div class="z-20 flex items-center order-1 bg-maroon-950 border border-gold/50 w-4 h-4 rounded-full mb-6 md:mb-0 shadow-[0_0_10px_rgba(212,175,55,0.8)]"></div>
+                        <div class="order-1 glass-panel rounded-xl w-full md:w-5/12 p-8 text-center md:text-right transition-transform hover:-translate-y-1 duration-300">
+                            <h4 class="font-sans text-[10px] text-gold/80 mb-2 uppercase tracking-[0.2em]">November 2, 2022</h4>
+                            <h3 class="font-serif text-2xl text-white mb-3">The First Date</h3>
+                            <p class="text-sm font-sans font-light leading-relaxed text-gold-light/70">A beautiful dinner overlooking the city lights. By the end of the evening, we both knew this was the start of something forever.</p>
+                        </div>
+                    </div>
+
+                    <div class="fade-up mb-12 flex justify-between items-center w-full flex-col md:flex-row">
+                        <div class="hidden md:block order-1 w-5/12"></div>
+                        <div class="z-20 flex items-center order-1 bg-gold-gradient border-none w-6 h-6 rounded-full mb-6 md:mb-0 shadow-[0_0_15px_rgba(212,175,55,1)] flex justify-center items-center">
+                            <div class="w-2 h-2 bg-maroon-950 rounded-full"></div>
+                        </div>
+                        <div class="order-1 glass-panel rounded-xl w-full md:w-5/12 p-8 text-center md:text-left transition-transform hover:-translate-y-1 duration-300">
+                            <h4 class="font-sans text-[10px] text-gold/80 mb-2 uppercase tracking-[0.2em]">February 14, 2025</h4>
+                            <h3 class="font-serif text-2xl text-white mb-3">The Proposal</h3>
+                            <p class="text-sm font-sans font-light leading-relaxed text-gold-light/70">Surrounded by candlelight and closest family, a knee was taken, tears were shed, and a beautiful "Yes" was whispered.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEDDING ITINERARY & MAPS -->
+        <section id="events" class="py-24 bg-maroon-900 border-y border-gold/10 relative">
+            <div class="absolute inset-0 opacity-5 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')]"></div>
+            
+            <div class="container mx-auto px-4 max-w-6xl relative z-10">
+                <div class="fade-up flex flex-col items-center text-center mb-20">
+                    <h2 class="font-serif text-4xl md:text-5xl text-gold-gradient mb-4">Wedding Itinerary</h2>
+                    <div class="thin-gold-line mb-6"></div>
+                    <p class="font-serif italic text-gold-light/70 text-lg">We request the honor of your presence.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                    <!-- Mehendi -->
+                    <div class="fade-up glass-panel rounded-xl overflow-hidden group">
+                        <div class="p-8 md:p-10">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-serif text-3xl text-white">Mehendi</h3>
+                                <i class="fa-solid fa-leaf text-gold/50 text-2xl"></i>
+                            </div>
+                            <ul class="space-y-3 font-sans font-light text-gold-light/80 text-sm tracking-wide mb-6">
+                                <li><i class="fa-regular fa-calendar text-gold mr-4"></i> Dec 07, 2026</li>
+                                <li><i class="fa-regular fa-clock text-gold mr-4"></i> 4:00 PM</li>
+                                <li><i class="fa-solid fa-location-dot text-gold mr-4"></i> SL Mahal A/c- Marriage Hall</li>
+                            </ul>
+                            <!-- DRESS CODE SWATCH -->
+                            <div class="pt-4 border-t border-gold/10 flex items-center justify-between">
+                                <span class="font-sans text-[11px] uppercase tracking-widest text-gold">Dress Code: Vibrant Greens</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-[#1b4332] border border-gold/40 shadow-sm" title="Deep Emerald"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#40916c] border border-gold/40 shadow-sm" title="Jade Green"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#d8f3dc] border border-gold/40 shadow-sm" title="Mint Pastel"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full h-48 map-container border-t border-gold/10">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3906.3819099225825!2d78.96413687476702!3d11.738122488475245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bab6744e825ec11%3A0xb3e319ead42d3bf4!2sSL%20Mahal%20A%2Fc-%20Marriage%20Hall!5e0!3m2!1sen!2sin!4v1783274679215!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Sangeet -->
+                    <div class="fade-up glass-panel rounded-xl overflow-hidden group">
+                        <div class="p-8 md:p-10">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-serif text-3xl text-white">Sangeet</h3>
+                                <i class="fa-solid fa-music text-gold/50 text-2xl"></i>
+                            </div>
+                            <ul class="space-y-3 font-sans font-light text-gold-light/80 text-sm tracking-wide mb-6">
+                                <li><i class="fa-regular fa-calendar text-gold mr-4"></i> Dec 08, 2026</li>
+                                <li><i class="fa-regular fa-clock text-gold mr-4"></i> 7:00 PM</li>
+                                <li><i class="fa-solid fa-location-dot text-gold mr-4"></i> SL Mahal A/c- Marriage Hall</li>
+                            </ul>
+                            <!-- DRESS CODE SWATCH -->
+                            <div class="pt-4 border-t border-gold/10 flex items-center justify-between">
+                                <span class="font-sans text-[11px] uppercase tracking-widest text-gold">Dress Code: Glitz & Glam</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-[#03045e] border border-gold/40 shadow-sm" title="Royal Navy"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#48cae4] border border-gold/40 shadow-sm" title="Sky Blue"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#e0e1dd] border border-gold/40 shadow-sm" title="Silver Sparkle"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full h-48 map-container border-t border-gold/10">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3906.3819099225825!2d78.96413687476702!3d11.738122488475245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bab6744e825ec11%3A0xb3e319ead42d3bf4!2sSL%20Mahal%20A%2Fc-%20Marriage%20Hall!5e0!3m2!1sen!2sin!4v1783274679215!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- The Wedding -->
+                    <div class="fade-up glass-panel rounded-xl overflow-hidden group">
+                        <div class="p-8 md:p-10">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-serif text-3xl text-white">The Wedding</h3>
+                                <i class="fa-solid fa-fire text-gold/50 text-2xl"></i>
+                            </div>
+                            <ul class="space-y-3 font-sans font-light text-gold-light/80 text-sm tracking-wide mb-6">
+                                <li><i class="fa-regular fa-calendar text-gold mr-4"></i> Dec 09, 2026</li>
+                                <li><i class="fa-regular fa-clock text-gold mr-4"></i> 7:30 PM</li>
+                                <li><i class="fa-solid fa-location-dot text-gold mr-4"></i> SL Mahal A/c- Marriage Hall</li>
+                            </ul>
+                            <!-- DRESS CODE SWATCH -->
+                            <div class="pt-4 border-t border-gold/10 flex items-center justify-between">
+                                <span class="font-sans text-[11px] uppercase tracking-widest text-gold">Dress Code: Royal Traditional</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-[#370617] border border-gold/40 shadow-sm" title="Deep Maroon"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#9d0208] border border-gold/40 shadow-sm" title="Classic Red"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#ffba08] border border-gold/40 shadow-sm" title="Rich Gold"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full h-48 map-container border-t border-gold/10">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3906.3819099225825!2d78.96413687476702!3d11.738122488475245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bab6744e825ec11%3A0xb3e319ead42d3bf4!2sSL%20Mahal%20A%2Fc-%20Marriage%20Hall!5e0!3m2!1sen!2sin!4v1783274679215!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Reception -->
+                    <div class="fade-up glass-panel rounded-xl overflow-hidden group">
+                        <div class="p-8 md:p-10">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-serif text-3xl text-white">Reception</h3>
+                                <i class="fa-solid fa-champagne-glasses text-gold/50 text-2xl"></i>
+                            </div>
+                            <ul class="space-y-3 font-sans font-light text-gold-light/80 text-sm tracking-wide mb-6">
+                                <li><i class="fa-regular fa-calendar text-gold mr-4"></i> Dec 10, 2026</li>
+                                <li><i class="fa-regular fa-clock text-gold mr-4"></i> 8:00 PM</li>
+                                <li><i class="fa-solid fa-location-dot text-gold mr-4"></i> SL Mahal A/c- Marriage Hall</li>
+                            </ul>
+                            <!-- DRESS CODE SWATCH -->
+                            <div class="pt-4 border-t border-gold/10 flex items-center justify-between">
+                                <span class="font-sans text-[11px] uppercase tracking-widest text-gold">Dress Code: Black Tie / Evening</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-4 h-4 rounded-full bg-[#000000] border border-gold/40 shadow-sm" title="Midnight Black"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#343a40] border border-gold/40 shadow-sm" title="Charcoal"></span>
+                                    <span class="w-4 h-4 rounded-full bg-[#e5989b] border border-gold/40 shadow-sm" title="Rose Gold"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full h-48 map-container border-t border-gold/10">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3906.3819099225825!2d78.96413687476702!3d11.738122488475245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bab6744e825ec11%3A0xb3e319ead42d3bf4!2sSL%20Mahal%20A%2Fc-%20Marriage%20Hall!5e0!3m2!1sen!2sin!4v1783274679215!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MOMENTS (GALLERY) -->
+        <section id="gallery" class="py-24 bg-maroon-950">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="fade-up flex flex-col items-center text-center mb-16">
+                    <h2 class="font-serif text-4xl md:text-5xl text-gold-gradient mb-4">Captured Moments</h2>
+                    <div class="thin-gold-line mb-6"></div>
+                </div>
+
+                <div class="fade-up masonry-grid">
+                    <div class="masonry-item rounded-lg overflow-hidden group relative cursor-pointer">
+                        <img src="https://files.catbox.moe/0zckfp.jpg" alt="Couple" class="w-full h-[400px] object-cover transition-all duration-700 group-hover:scale-105 group-hover:blur-[2px]">
+                        <div class="absolute inset-0 bg-gradient-to-t from-maroon-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end justify-center pb-8">
+                            <span class="font-serif italic text-gold text-xl opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">Eternity</span>
+                        </div>
+                    </div>
+                    <div class="masonry-item rounded-lg overflow-hidden group relative cursor-pointer">
+                        <img src="https://files.catbox.moe/17lt2n.png" alt="Hands" class="w-full h-[400px] object-cover transition-all duration-700 group-hover:scale-105 group-hover:blur-[2px]">
+                        <div class="absolute inset-0 bg-gradient-to-t from-maroon-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end justify-center pb-8">
+                            <span class="font-serif italic text-gold text-xl opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">The Promise</span>
+                        </div>
+                    </div>
+                    <div class="masonry-item rounded-lg overflow-hidden group relative cursor-pointer">
+                        <img src="https://files.catbox.moe/m42h65.png" alt="Rings" class="w-full h-[400px] object-cover transition-all duration-700 group-hover:scale-105 group-hover:blur-[2px]">
+                        <div class="absolute inset-0 bg-gradient-to-t from-maroon-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end justify-center pb-8">
+                            <span class="font-serif italic text-gold text-xl opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">Together</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP SECTION -->
+        <section id="rsvp" class="py-24 bg-maroon-900 border-t border-gold/10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-gold/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+            
+            <div class="container mx-auto px-4 max-w-4xl relative z-10">
+                <div class="fade-up glass-panel border border-gold/20 p-10 md:p-16 rounded-sm relative">
+                    <div class="text-center mb-12">
+                        <h2 class="font-serif text-4xl md:text-5xl text-gold-gradient mb-4">RSVP</h2>
+                        <p class="font-sans font-light text-gold-light/60 text-xs md:text-sm uppercase tracking-[0.3em]">Kindly reply by Nov 15, 2026</p>
+                    </div>
+
+                    <form class="space-y-8" onsubmit="event.preventDefault(); alert('RSVP beautifully received.');">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                            <div class="flex flex-col">
+                                <label class="font-sans font-light text-[10px] uppercase tracking-widest text-gold mb-1">Name(s)</label>
+                                <input type="text" required class="input-minimal" placeholder="Mister & Missus...">
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="font-sans font-light text-[10px] uppercase tracking-widest text-gold mb-1">Email</label>
+                                <input type="email" required class="input-minimal" placeholder="To send updates...">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                            <div class="flex flex-col">
+                                <label class="font-sans font-light text-[10px] uppercase tracking-widest text-gold mb-1">Attendance</label>
+                                <select class="input-minimal cursor-pointer">
+                                    <option class="bg-maroon-950 text-gold-light">Joyfully Accept</option>
+                                    <option class="bg-maroon-950 text-gold-light">Regretfully Decline</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="font-sans font-light text-[10px] uppercase tracking-widest text-gold mb-1">Party Size</label>
+                                <select class="input-minimal cursor-pointer">
+                                    <option class="bg-maroon-950 text-gold-light">1 Guest</option>
+                                    <option class="bg-maroon-950 text-gold-light">2 Guests</option>
+                                    <option class="bg-maroon-950 text-gold-light">3 Guests</option>
+                                    <option class="bg-maroon-950 text-gold-light">4+ Guests</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col pt-4">
+                            <label class="font-sans font-light text-[10px] uppercase tracking-widest text-gold mb-1">Dietary Needs / A Note</label>
+                            <input type="text" class="input-minimal" placeholder="Any special requests?">
+                        </div>
+
+                        <div class="text-center pt-10">
+                            <button type="submit" class="bg-gold-gradient text-maroon-950 font-sans font-bold uppercase tracking-[0.2em] text-xs px-12 py-4 rounded-sm hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-shadow duration-300">
+                                Send Reply
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="bg-maroon-950 py-16 text-center border-t border-gold/10">
+            <h2 class="font-serif text-4xl text-gold-gradient mb-6 italic">S & B</h2>
+            <div class="thin-gold-line mx-auto mb-6 opacity-50"></div>
+            <p class="font-sans font-light text-gold-light/40 text-[10px] uppercase tracking-[0.3em]">We can't wait to celebrate with you</p>
+        </footer>
+
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC
+    ========================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            /* --- 1. Realistic Velvet Curtain & Seal Animations --- */
+            setTimeout(function() {
+                var seal = document.getElementById('seal');
+                if(seal) seal.classList.add('fade-out');
+                
+                setTimeout(function() {
+                    var leftCurtain = document.getElementById('curtain-left');
+                    var rightCurtain = document.getElementById('curtain-right');
+                    if(leftCurtain) leftCurtain.classList.add('open');
+                    if(rightCurtain) rightCurtain.classList.add('open');
+                    
+                    setTimeout(function() {
+                        var loader = document.getElementById('loader-wrapper');
+                        if(loader) loader.style.display = 'none';
+                        if(leftCurtain) leftCurtain.style.display = 'none';
+                        if(rightCurtain) rightCurtain.style.display = 'none';
+                        setupScratchCard();
+                    }, 2200); 
+                }, 400); 
+            }, 1000); 
+
+            /* --- 2. Audio Player --- */
+            var btn = document.getElementById('audio-toggle');
+            var icon = document.getElementById('audio-icon');
+            var music = document.getElementById('bg-music');
+            var isPlaying = false;
+            
+            if(music) music.volume = 0.4; 
+
+            if(btn) {
+                btn.addEventListener('click', function() {
+                    if (isPlaying) {
+                        music.pause();
+                        icon.className = 'fa-solid fa-music text-lg';
+                    } else {
+                        var playPromise = music.play();
+                        if (playPromise !== undefined) {
+                            playPromise.catch(function(error) {
+                                console.log("Audio playback blocked.");
+                            });
+                        }
+                        icon.className = 'fa-solid fa-pause text-lg';
+                    }
+                    isPlaying = !isPlaying;
+                });
+            }
+
+            /* --- 3. Custom Countdown Timer --- */
+            var targetTime = new Date("Dec 09, 2026 18:00:00").getTime();
+            
+            setInterval(function() {
+                var currentTime = new Date().getTime();
+                var difference = targetTime - currentTime;
+
+                if (difference < 0) return;
+
+                var d = Math.floor(difference / 86400000);
+                var rem1 = difference % 86400000;
+                var h = Math.floor(rem1 / 3600000);
+                var rem2 = rem1 % 3600000;
+                var m = Math.floor(rem2 / 60000);
+                var rem3 = rem2 % 60000;
+                var s = Math.floor(rem3 / 1000);
+
+                var dStr = d < 10 ? '0' + d : d;
+                var hStr = h < 10 ? '0' + h : h;
+                var mStr = m < 10 ? '0' + m : m;
+                var sStr = s < 10 ? '0' + s : s;
+
+                var dEl = document.getElementById('days');
+                var hEl = document.getElementById('hours');
+                var mEl = document.getElementById('minutes');
+                var sEl = document.getElementById('seconds');
+                
+                if(dEl) dEl.innerText = dStr;
+                if(hEl) hEl.innerText = hStr;
+                if(mEl) mEl.innerText = mStr;
+                if(sEl) sEl.innerText = sStr;
+            }, 1000);
+
+            /* --- 4. Scratch Card Logic --- */
+            function setupScratchCard() {
+                var canvas = document.getElementById('scratch-canvas');
+                if(!canvas) return;
+                
+                var container = document.getElementById('scratch-container');
+                var ctx = canvas.getContext('2d');
+                
+                canvas.width = container.offsetWidth;
+                canvas.height = container.offsetHeight;
+                
+                var gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#B38728');
+                gradient.addColorStop(0.5, '#FDF7E3');
+                gradient.addColorStop(1, '#AA771C');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.font = "bold 16px Montserrat, sans-serif";
+                ctx.fillStyle = "#2A0808"; 
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("SCRATCH TO REVEAL DATE", canvas.width / 2, canvas.height / 2);
+
+                var isDrawing = false;
+                var isRevealed = false;
+                var scratchCount = 0; 
+
+                function getMousePosition(e) {
+                    var rect = canvas.getBoundingClientRect();
+                    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                    return { 
+                        x: clientX - rect.left, 
+                        y: clientY - rect.top 
+                    };
+                }
+
+                function scratchStart(e) {
+                    if (isRevealed) return;
+                    isDrawing = true;
+                    scratchMove(e);
+                }
+
+                function scratchEnd() {
+                    isDrawing = false;
+                }
+
+                function scratchMove(e) {
+                    if (!isDrawing || isRevealed) return;
+                    e.preventDefault(); 
+                    
+                    var pos = getMousePosition(e);
+                    
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, 25, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    scratchCount++;
+                    
+                    if (scratchCount > 65) {
+                        isRevealed = true;
+                        canvas.style.transition = "opacity 0.6s ease-out";
+                        canvas.style.opacity = "0";
+                        setTimeout(function() { 
+                            canvas.style.display = 'none'; 
+                        }, 600);
+                    }
+                }
+
+                canvas.addEventListener('mousedown', scratchStart);
+                canvas.addEventListener('mousemove', scratchMove);
+                canvas.addEventListener('mouseup', scratchEnd);
+                canvas.addEventListener('mouseleave', scratchEnd);
+                
+                canvas.addEventListener('touchstart', scratchStart, { passive: false });
+                canvas.addEventListener('touchmove', scratchMove, { passive: false });
+                canvas.addEventListener('touchend', scratchEnd);
+            }
+
+            /* --- 5. Scroll Intersection Observer --- */
+            var observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+            var observer = new IntersectionObserver(function(entries, obs) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('scroll-visible');
+                        obs.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            var hiddenElements = document.querySelectorAll('.fade-up');
+            for(var i=0; i<hiddenElements.length; i++) {
+                observer.observe(hiddenElements[i]);
+            }
+        });
+    </script>
+</body>
+</html>
